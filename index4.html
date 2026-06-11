@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TCS Verbal Ability - Fixed Full System</title>
+
+<style>
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #eef2f7, #d9e4f5);
+}
+
+#topBar {
+  background: linear-gradient(90deg, #0b3d91, #1e5eff);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+#timer {
+  background: rgba(255,255,255,0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.section { display: none; padding: 25px; }
+.active { display: block; }
+
+.card {
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  margin: 20px auto;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  max-width: 850px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+textarea { height: 180px; }
+
+button {
+  padding: 12px 20px;
+  background: linear-gradient(90deg, #0b3d91, #1e5eff);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: scale(1.02);
+}
+
+p { color: #333; line-height: 1.6; }
+
+</style>
+</head>
+
+<body>
+
+<div id="topBar">
+  <div>📘 TCS Verbal Ability</div>
+  <div id="timer">Time: --</div>
+</div>
+
+<!-- START -->
+<div id="start" class="section active">
+  <div class="card">
+    <h2>Start Exam</h2>
+    <button onclick="startExam()">Begin</button>
+  </div>
+</div>
+
+<!-- MCQ -->
+<div id="mcq" class="section">
+  <div class="card">
+    <h2>Fill in the Blanks</h2>
+    <p id="qText"></p>
+    <input id="ans">
+    <button onclick="nextQ()">Next</button>
+  </div>
+</div>
+
+<!-- PASSAGE -->
+<div id="passage" class="section">
+  <div class="card">
+    <h2>Passage Writing</h2>
+
+    <h3>📖 Read (30 sec)</h3>
+    <p>
+     Effective time management is a critical skill for academic and professional success. Individuals who prioritize tasks, set realistic goals, and avoid procrastination are often more productive. Using planners and digital tools can help organize responsibilities efficiently. Poor time management may result in stress, missed deadlines, and reduced performance. Developing disciplined habits and regularly reviewing priorities enables people to maximize their productivity and achieve long-term objectives.
+    </p>
+
+    <h3 id="passageStatus">Reading Time: 30 sec</h3>
+
+    <textarea id="passageAns" disabled></textarea>
+
+    <button onclick="startEmail()">Next Section</button>
+  </div>
+</div>
+
+<!-- EMAIL -->
+<div id="email" class="section">
+  <div class="card">
+    <h2>Email Writing Task</h2>
+
+    <p>
+      As you  company is doing good business and expanding, your company is relocating it’s office to a new address. Using the following phrases, write an email with a minimum of 70 words and a maximum of 100 words to your customer informing the change in address.
+near outer ring road – shifting to – bigger office space – November 10-change in telephone number – new address is provided below-fourth floor – Cessna Business Park.
+
+    </p>
+
+    <h3 id="emailTimer">9:00</h3>
+
+    <textarea id="emailAns"></textarea>
+
+    <button onclick="finishExam()">Submit Exam</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="section">
+  <div class="card">
+    <h2>Result</h2>
+    <p id="score"></p>
+  </div>
+</div>
+
+<script>
+
+/* DATA */
+let index = 0;
+let timer;
+let mcqTime = 30;
+let readTime = 30;
+let writeTime = 90;
+let emailTime = 540;
+
+let answers = [];
+
+const questions = [
+"The manager's ________ leadership style inspired the team.",
+"The proposal was rejected due to its ________ feasibility.",
+"She can ________ complex ideas into simple terms.",
+"The company's profits continued to ________ despite challenges.",
+"His ________ remarks offended many people.",
+"The treaty was signed to ________ peace.",
+"The detective's ________ investigation uncovered truths.",
+"The initiative aims to ________ digital literacy.",
+"The exhibition received ________ reviews.",
+"The storm caused ________ damage.",
+"He remained ________ under pressure.",
+"The committee will ________ the matter.",
+"The memoir offers a ________ account.",
+"The lack of planning led to ________ delays.",
+"Her ________ personality made her popular.",
+"The government introduced measures to ________ inflation.",
+"The speaker's ________ delivery impressed everyone.",
+"The findings were ________ and needed verification.",
+"The teacher encouraged ________ thinking.",
+"The merger will ________ new opportunities."
+];
+
+const correct4 = [
+"visionary","questionable","distill","soar","caustic",
+"foster","meticulous","promote","rave","extensive",
+"undeterred","deliberate","candid","inordinate","affable",
+"curb","eloquent","preliminary","critically","create"
+];
+
+/* NAV */
+function show(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* START */
+function startExam(){
+  index = 0;
+  answers = [];
+  show("mcq");
+  loadQ();
+}
+
+/* MCQ */
+function loadQ(){
+  document.getElementById("qText").innerText =
+    (index+1) + ". " + questions[index];
+
+  document.getElementById("ans").value = "";
+  mcqTime = 30;
+
+  clearInterval(timer);
+
+  timer = setInterval(()=>{
+    mcqTime--;
+    document.getElementById("timer").innerText = "Time: " + mcqTime;
+
+    if(mcqTime <= 0) nextQ();
+  },1000);
+}
+
+function nextQ(){
+  answers[index] = document.getElementById("ans").value.toLowerCase().trim();
+
+  clearInterval(timer);
+  index++;
+
+  if(index < questions.length){
+    loadQ();
+  } else {
+    startPassage();
+  }
+}
+
+/* PASSAGE */
+function startPassage(){
+  show("passage");
+
+  readTime = 30;
+  writeTime = 90;
+  let phase = "read";
+
+  document.getElementById("passageAns").disabled = true;
+
+  timer = setInterval(()=>{
+    if(phase === "read"){
+      readTime--;
+      if(readTime <= 0){
+        phase = "write";
+        document.getElementById("passageAns").disabled = false;
+      }
+    } else {
+      writeTime--;
+      if(writeTime <= 0){
+        clearInterval(timer);
+        document.getElementById("passageAns").disabled = true;
+      }
+    }
+  },1000);
+}
+
+/* EMAIL */
+function startEmail(){
+  show("email");
+
+  emailTime = 540;
+  clearInterval(timer);
+
+  timer = setInterval(()=>{
+    emailTime--;
+
+    let m = Math.floor(emailTime/60);
+    let s = emailTime%60;
+
+    document.getElementById("emailTimer").innerText =
+      m + ":" + (s<10?"0"+s:s);
+
+    if(emailTime <= 0){
+      clearInterval(timer);
+      document.getElementById("emailAns").disabled = true;
+    }
+  },1000);
+}
+
+/* ✅ FIXED SUBMIT */
+function finishExam(){
+  clearInterval(timer);
+
+  let score = 0;
+
+  for(let i=0;i<correct4.length;i++){
+    if(answers[i] === correct4[i]) score++;
+  }
+
+  show("result");
+
+  document.getElementById("score").innerText =
+    "MCQ Score: " + score + " / 20";
+}
+
+</script>
+
+</body>
+</html>
