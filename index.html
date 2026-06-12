@@ -117,9 +117,7 @@ p { color: #333; line-height: 1.6; }
     <h2>Email Writing Task</h2>
 
     <p>
-      As you  company is doing good business and expanding, your company is relocating it’s office to a new address. Using the following phrases, write an email with a minimum of 70 words and a maximum of 100 words to your customer informing the change in address.
-near outer ring road – shifting to – bigger office space – November 10-change in telephone number – new address is provided below-fourth floor – Cessna Business Park.
-
+      As your company is doing good business and expanding, your company is relocating its office to a new address. Write an email informing the change in address.
     </p>
 
     <h3 id="emailTimer">9:00</h3>
@@ -140,14 +138,53 @@ near outer ring road – shifting to – bigger office space – November 10-cha
 
 <script>
 
-/* DATA */
+/* =========================
+   ANTI-CHEATING (UNCHANGED)
+========================= */
+
+let violationCount = 0;
+
+function goFullScreen() {
+  let elem = document.documentElement;
+  if (elem.requestFullscreen) elem.requestFullscreen();
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    violationCount++;
+    alert("⚠ Tab switching detected!");
+    if (violationCount >= 2) finishExam();
+  }
+});
+
+window.addEventListener("blur", function () {
+  violationCount++;
+});
+
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("cut", e => e.preventDefault());
+document.addEventListener("paste", e => e.preventDefault());
+
+document.addEventListener("keydown", function (e) {
+  if (
+    e.key === "F12" ||
+    (e.ctrlKey && e.shiftKey && e.key === "I") ||
+    (e.ctrlKey && e.key.toLowerCase() === "u")
+  ) {
+    e.preventDefault();
+    violationCount++;
+  }
+});
+
+/* =========================
+   ORIGINAL LOGIC
+========================= */
+
 let index = 0;
 let timer;
 let mcqTime = 30;
-let readTime = 30;
-let writeTime = 90;
-let emailTime = 540;
-
 let answers = [];
 
 const questions = [
@@ -192,6 +229,7 @@ function startExam(){
   answers = [];
   show("mcq");
   loadQ();
+  goFullScreen();
 }
 
 /* MCQ */
@@ -225,7 +263,10 @@ function nextQ(){
   }
 }
 
-/* PASSAGE */
+/* =========================
+   ✅ FIXED PASSAGE TIMER
+========================= */
+
 function startPassage(){
   show("passage");
 
@@ -239,48 +280,40 @@ function startPassage(){
   box.disabled = true;
   box.value = "";
 
-  status.innerText = "Reading Time: " + readTime + " sec";
-
-  // ensure passage is visible at start
   document.querySelector("#passage p").style.display = "block";
 
   clearInterval(timer);
 
-  timer = setInterval(()=>{
+  timer = setInterval(() => {
 
-    if(phase === "read"){
-      readTime--;
+    if (phase === "read") {
       status.innerText = "Reading Time: " + readTime + " sec";
+      readTime--;
 
-      if(readTime <= 0){
+      if (readTime < 0) {
         phase = "write";
-
-        // hide passage after reading
         document.querySelector("#passage p").style.display = "none";
-
         box.disabled = false;
-        status.innerText = "Writing Time: " + writeTime + " sec";
       }
-    }
-
-    else {
-      writeTime--;
+    } else {
       status.innerText = "Writing Time: " + writeTime + " sec";
+      writeTime--;
 
-      if(writeTime <= 0){
+      if (writeTime < 0) {
         clearInterval(timer);
         box.disabled = true;
         status.innerText = "Time Over";
       }
     }
 
-  },1000);
+  }, 1000);
 }
+
 /* EMAIL */
 function startEmail(){
   show("email");
 
-  emailTime = 540;
+  let emailTime = 540;
   clearInterval(timer);
 
   timer = setInterval(()=>{
@@ -299,7 +332,7 @@ function startEmail(){
   },1000);
 }
 
-/* ✅ FIXED SUBMIT */
+/* RESULT */
 function finishExam(){
   clearInterval(timer);
 
